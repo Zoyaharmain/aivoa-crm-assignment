@@ -1,0 +1,138 @@
+/* Reset */
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Body */
+
+body {
+  background: #f4f7fb;
+  color: #1f2937;
+  overflow-x: hidden;
+}
+
+/* Main App */
+
+.app {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Dashboard */
+
+.dashboard {
+  width: 100%;
+  max-width: 1500px;
+  margin: 30px auto;
+  padding: 0 24px;
+
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+
+  align-items: start;
+}
+
+/* Panels */
+
+.leftSection,
+.rightSection {
+  width: 100%;
+}
+
+/* Common Card */
+
+.cardShadow {
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* Titles */
+
+.sectionTitle {
+  font-size: 24px;
+  font-weight: 700;
+  color: #2563eb;
+  margin-bottom: 20px;
+}
+
+/* Buttons */
+
+.primaryButton {
+  margin-top: 20px !important;
+  padding: 14px !important;
+  border-radius: 12px !important;
+  text-transform: none !important;
+  font-weight: 600 !important;
+}
+
+/* Chat */
+
+.chatBox {
+  height: 430px;
+  overflow-y: auto;
+  background: #f8fafc;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 18px;
+}
+
+.message {
+  background: white;
+  padding: 14px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.aiBadge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.statusDot {
+  width: 10px;
+  height: 10px;
+  background: #22c55e;
+  border-radius: 50%;
+}
+
+/* Form */
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+/* Tablet */
+
+@media (max-width: 1200px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+  .dashboard {
+    padding: 16px;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+}
