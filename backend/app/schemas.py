@@ -1,4 +1,4 @@
-from datetime import date, time, datetime
+from datetime import date as PythonDate, time as PythonTime, datetime
 from typing import List, Optional
 from pydantic import BaseModel, Field, field_validator
 
@@ -11,8 +11,8 @@ class InteractionBase(BaseModel):
     doctor_name: str = Field(..., max_length=255, description="Full name of the Healthcare Professional")
     hospital_name: str = Field(..., max_length=255, description="Name of the hospital or clinical facility")
     interaction_type: str = Field(..., max_length=100, description="Type of interaction, e.g., Meeting, Call, Email")
-    date: date = Field(..., description="Date of the interaction (YYYY-MM-DD)")
-    time: Optional[time] = Field(None, description="Time of the interaction (HH:MM:SS)")
+    date: PythonDate = Field(..., description="Date of the interaction (YYYY-MM-DD)")
+    time: Optional[PythonTime] = Field(None, description="Time of the interaction (HH:MM:SS)")
     
     attendees: List[str] = Field(default_factory=list, description="List of attendees present")
     products_discussed: List[str] = Field(default_factory=list, description="Medicines or products discussed")
@@ -32,7 +32,7 @@ class InteractionBase(BaseModel):
     def parse_flexible_date(cls, v):
         """Allows parsing raw string dates gracefully from forms or AI text layers."""
         if isinstance(v, str):
-            return date.fromisoformat(v)
+            return PythonDate.fromisoformat(v)
         return v
 
     @field_validator("time", mode="before")
@@ -44,8 +44,8 @@ class InteractionBase(BaseModel):
                 return None
             # Handle standard ISO or short format (HH:MM) safely
             if len(v) == 5:
-                return time.fromisoformat(f"{v}:00")
-            return time.fromisoformat(v)
+                return PythonTime.fromisoformat(f"{v}:00")
+            return PythonTime.fromisoformat(v)
         return v
 
 
@@ -62,8 +62,8 @@ class InteractionUpdate(BaseModel):
     doctor_name: Optional[str] = Field(None, max_length=255)
     hospital_name: Optional[str] = Field(None, max_length=255)
     interaction_type: Optional[str] = Field(None, max_length=100)
-    date: Optional[date] = None
-    time: Optional[time] = None
+    date: Optional[PythonDate] = None
+    time: Optional[PythonTime] = None
     attendees: Optional[List[str]] = None
     products_discussed: Optional[List[str]] = None
     topics_discussed: Optional[List[str]] = None

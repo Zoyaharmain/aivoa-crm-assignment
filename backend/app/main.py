@@ -35,13 +35,10 @@ async def lifespan(app: FastAPI):
             logger.info("Database connection verification successful.")
     except Exception as e:
         logger.critical(f"Database infrastructure connectivity failure: {str(e)}")
-        # We don't raise here to allow the process to boot, giving logs visibility,
-        # but in strict CI architectures, raising an exception is preferred.
 
     yield  # Application runtime operations occur while suspended here
 
     logger.info("Executing system shutdown cleanup sequences...")
-    # Cleanly close all background connection pools allocated by the engine
     await engine.dispose()
     logger.info("Asynchronous database engine pool completely disposed.")
 
@@ -61,26 +58,26 @@ app = FastAPI(
 # ==============================================================================
 # CROSS-ORIGIN RESOURCE SHARING (CORS) MIDDLEWARE CONFIGURATION
 # ==============================================================================
-# Dynamically loaded from ALLOWED_HOSTS within app/config.py to match your React frontend port
-if settings.ALLOWED_HOSTS:
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=[str(origin) for origin in settings.ALLOWED_HOSTS],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
-    logger.info(f"CORS rules applied successfully for origins: {settings.ALLOWED_HOSTS}")
+allowed_origins = [str(origin) for origin in settings.ALLOWED_HOSTS] if settings.ALLOWED_HOSTS else []
+if "http://localhost:5173" not in allowed_origins:
+    allowed_origins.append("http://localhost:5173")
+if "http://127.0.0.1:5173" not in allowed_origins:
+    allowed_origins.append("http://127.0.0.1:5173")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+logger.info(f"CORS rules applied successfully for origins: {allowed_origins}")
 
 # ==============================================================================
 # GLOBAL EXCEPTION HANDLING CORRIDORS
 # ==============================================================================
 @app.exception_handler(ValidationError)
 async def pydantic_validation_exception_handler(request: Request, exc: ValidationError):
-    """
-    Intercepts unexpected internal Pydantic translation or validation faults.
-    Returns a unified 422 error structure to simplify frontend Axios error handling.
-    """
     logger.error(f"Global validation intercept triggered: {exc.errors()}")
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -90,27 +87,32 @@ async def pydantic_validation_exception_handler(request: Request, exc: Validatio
 @app.exception_handler(Exception)
 async def universal_fallback_exception_handler(request: Request, exc: Exception):
     """
-    Catches unhandled runtime server exceptions to prevent raw trace leaks.
-    Protects sensitive backend data from being exposed to the client.
+    MODIFIED: Exposes the exact internal exception error trace to the console
+    and back to the UI so we can diagnose the underlying root cause instantly.
     """
-    logger.error(f"Critical unhandled engine exception encountered: {str(exc)}", exc_info=True)
+    import traceback
+    print("\n" + "="*60)
+    print("🚨 CRITICAL BACKEND RUNTIME EXCEPTION:")
+    print(f"Error Type: {type(exc).__name__}")
+    print(f"Error Message: {str(exc)}")
+    print("="*60)
+    traceback.print_exc()
+    print("="*60 + "\n")
+    
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        content={"detail": "An unhandled execution anomaly occurred on the CRM server api layer."},
+        content={"detail": f"Server Error [{type(exc).__name__}]: {str(exc)}"},
     )
 
 # ==============================================================================
 # ROUTE INJECTION ARCHITECTURE
 # ==============================================================================
-# Appends all interactions and AI endpoints under the versioned base prefix path (/api/v1)
 app.include_router(interaction_router, prefix=settings.API_V1_STR)
-
+app.include_router(interaction_router, prefix="/api") 
+app.include_router(interaction_router)
 
 @app.get("/", tags=["System Diagnostics"])
 async def system_health_check():
-    """
-    Basic endpoint used by cloud health checks or frontend connectivity verifiers.
-    """
     return {
         "status": "healthy",
         "application": settings.PROJECT_NAME,
