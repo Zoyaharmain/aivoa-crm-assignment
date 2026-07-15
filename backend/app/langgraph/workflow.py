@@ -76,17 +76,39 @@ async def extract_entities_node(state: AgentState) -> Dict[str, Any]:
             SystemMessage(content=system_prompt),
             HumanMessage(content=user_input)
         ])
-        
+
         extracted_dict = extraction.model_dump()
-        
+
         return {
             "extracted_data": extracted_dict,
             "confidence_score": extracted_dict.get("confidence_score", 0.5),
-            "sentiment": extracted_dict.get("sentiment", "Neutral")
+            "sentiment": extracted_dict.get("sentiment", "Neutral"),
         }
+
     except Exception as e:
         logger.error(f"Error encountered during structured extraction node routing: {str(e)}")
-        return {"extracted_data": {}, "confidence_score": 0.0, "sentiment": "Neutral"}
+
+        return {
+            "extracted_data": {
+                "doctor_name": "",
+                "hospital_name": "",
+                "interaction_type": "Meeting",
+                "date": "",
+                "time": "",
+                "attendees": [],
+                "products_discussed": [],
+                "topics_discussed": [],
+                "materials_shared": [],
+                "samples_distributed": [],
+                "sentiment": "Neutral",
+                "outcome": "",
+                "follow_up": "",
+                "ai_summary": "",
+                "confidence_score": 0.0,
+            },
+            "confidence_score": 0.0,
+            "sentiment": "Neutral",
+        }
 
 
 async def enrich_analytics_node(state: AgentState) -> Dict[str, Any]:

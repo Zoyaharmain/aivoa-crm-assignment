@@ -37,4 +37,4 @@ def get_llm(temperature: float = 0.0) -> ChatGroq:
         
     except Exception as e:
         logger.error(f"Failed to instantiate ChatGroq engine wrapper: {str(e)}")
-        raise e
+        raise 

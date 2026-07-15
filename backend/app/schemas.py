@@ -94,11 +94,9 @@ class ChatRequest(BaseModel):
     text: str = Field(..., description="Natural language interaction text written by the medical rep")
 
 
+from typing import Any, Dict
+
 class ChatResponse(BaseModel):
-    """
-    Structured dynamic output parsing package containing extracted fields,
-    confidence metrics, and data anomalies identified by the LangGraph flow.
-    """
-    extracted_data: InteractionCreate = Field(..., description="Structured JSON values parsed from text")
-    missing_fields: List[str] = Field(default_factory=list, description="Fields flagged as missing or incomplete")
-    suggested_follow_up: Optional[str] = Field(None, description="LLM derived action plan suggestions")
+    extracted_data: Dict[str, Any]
+    missing_fields: List[str] = Field(default_factory=list)
+    suggested_follow_up: Optional[str] = None
